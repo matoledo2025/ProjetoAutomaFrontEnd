@@ -1,146 +1,187 @@
 const cardContainer = document.getElementById('cardContainer');
-const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+const actionBtn = document.getElementById('actionBtn');
 
-let contacts = [];
+let vehicles = [];
 
-// Carregar os contatos do servidor
+// -> Carrega todos os veículos <-
 async function loadCards() {
     try {
-        const response = await fetch('http://localhost:3000/contatos/listarContatos');
-        contacts = await response.json();
+        const response = await fetch('http://localhost:8080/api/veiculos/listar');
+        if (!response.ok) throw new Error('Erro ao buscar veículos');
+        vehicles = await response.json();
         renderCards();
     } catch (error) {
-        console.error('Erro ao carregar contatos:', error);
+        console.error(' Erro ao carregar veículos:', error);
     }
 }
 
-// Renderizar os contatos na tela
+// -> Renderiza os cards <-
 function renderCards() {
     cardContainer.innerHTML = '';
-    contacts.Data.forEach((contact) => {
-
-        console.log(contact);
-        
+    vehicles.forEach(v => {
         const card = document.createElement('div');
         card.className = 'card';
-
-        const image = document.createElement('img');
-        image.src = contact.foto || 'https://via.placeholder.com/150';
-        card.appendChild(image);
-
-        const name = document.createElement('h3');
-        name.textContent = contact.nome;
-        card.appendChild(name);
-
-        const phone = document.createElement('p');
-        phone.textContent = `Telefone: ${contact.telefone}`;
-        card.appendChild(phone);
-
-        const email = document.createElement('p');
-        email.textContent = `Email: ${contact.email}`;
-        card.appendChild(email);
-
-        const favorite = document.createElement('p');
-        favorite.textContent = contact.favorito ? 'Favorito' : '';
-        card.appendChild(favorite);
-
-        const editButton = document.createElement('button');
-        editButton.textContent = 'Editar';
-        editButton.onclick = () => editContact(contact);
-        card.appendChild(editButton);
-
-        const deleteButton = document.createElement('button');
-        deleteButton.textContent = 'Deletar';
-        deleteButton.onclick = () => deleteContact(contact.id);
-        card.appendChild(deleteButton);
-
+        card.innerHTML = `
+            <img src="${v.foto || 'https://via.placeholder.com/150'}" alt="${v.modelo}">
+            <h3>${v.modelo}</h3>
+            <p>${v.marca} | ${v.ano} | ${v.cor}</p>
+            <p><strong>R$ ${v.preco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></p>
+            <p>${v.quilometragem} km</p>
+            <p><strong>Status:</strong> ${v.status}</p>
+            <button onclick='editVehicle(${JSON.stringify(v).replace(/"/g, '&quot;')})'>Editar</button>
+            <button onclick='deleteVehicle(${v.id})'>Excluir</button>
+        `;
         cardContainer.appendChild(card);
     });
 }
 
-// Adicionar um novo contato
-async function addContact() {
-    const name = document.getElementById('nameInput').value;
-    const phone = document.getElementById('phoneInput').value;
-    const email = document.getElementById('emailInput').value;
-    const favorite = document.getElementById('favoriteInput').checked;
-    const image = document.getElementById('imageInput').value;
+// -> Adiciona veículo <-
+async function addVehicle() {
+    const modelo = document.getElementById('nameInput').value;
+    const marca = document.getElementById('brandInput').value;
+    const ano = document.getElementById('yearInput').value;
+    const cor = document.getElementById('colorInput').value;
+    const preco = document.getElementById('priceInput').value;
+    const quilometragem = document.getElementById('kmInput').value;
+    const foto = document.getElementById('imageInput').value;
+    const status = document.getElementById('statusInput').value;
 
-    if (name && phone && email) {
-        
-        const newContact = {
-            nome: name,
-            telefone: phone,
-            email: email,
-            favorito: favorite,
-            foto: image
-        };
+    const novo = { modelo, marca, ano, cor, preco, quilometragem, foto, status };
 
-        try {
-            const response = await fetch('http://localhost:3000/contatos/cadastrarContato', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(newContact),
-            });
-
-            if (response.ok) {
-                loadCards();
-                clearForm();
-            } else {
-                console.error('Erro ao cadastrar contato:', await response.text());
-            }
-        } catch (error) {
-            console.error('Erro ao cadastrar contato:', error);
-        }
-    } else {
-        alert('Por favor, preencha todos os campos.');
-    }
-}
-
-// Editar um contato existente
-async function editContact(contact) {
-    document.getElementById('nameInput').value = contact.nome;
-    document.getElementById('phoneInput').value = contact.telefone;
-    document.getElementById('emailInput').value = contact.email;
-    document.getElementById('favoriteInput').checked = contact.favorito;
-
-    document.getElementById('imageInput').value = contact.foto;
-
-    deleteContact(contact.id);
-}
-
-// Deletar um contato
-async function deleteContact(id) {
     try {
-        const response = await fetch(`http://localhost:3000/contatos/deletarContato/${id}`, {
-            method: 'DELETE',
+        const response = await fetch('http://localhost:8080/api/veiculos/cadastrar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(novo),
         });
-
         if (response.ok) {
-            loadCards();
+            await loadCards();
+            clearForm();
         } else {
-            console.error('Erro ao deletar contato:', await response.text());
+            console.error(' Erro ao cadastrar veículo:', await response.text());
         }
     } catch (error) {
-        console.error('Erro ao deletar contato:', error);
+        console.error('Erro ao cadastrar veículo:', error);
     }
 }
 
-// Limpar o formulário após adicionar ou editar um contato
-function clearForm() {
-    document.getElementById('nameInput').value = '';
-    document.getElementById('phoneInput').value = '';
-    document.getElementById('emailInput').value = '';
-    document.getElementById('favoriteInput').checked = false;
-    document.getElementById('imageInput').value = '';
+// -> Editar veículo <-
+function editVehicle(vehicle) {
+    document.getElementById('nameInput').value = vehicle.modelo;
+    document.getElementById('brandInput').value = vehicle.marca;
+    document.getElementById('yearInput').value = vehicle.ano;
+    document.getElementById('colorInput').value = vehicle.cor;
+    document.getElementById('priceInput').value = vehicle.preco;
+    document.getElementById('kmInput').value = vehicle.quilometragem;
+    document.getElementById('imageInput').value = vehicle.foto;
+    document.getElementById('statusInput').value = vehicle.status;
+
+    actionBtn.textContent = 'Salvar Alterações';
+    actionBtn.onclick = () => saveEdit(vehicle.id);
 }
 
-// Alternar entre tema claro e escuro
-toggleThemeBtn.addEventListener('click', () => {
-    document.body.classList.toggle('dark-theme');
+// -> Salvar edição <-
+async function saveEdit(id) {
+    const modelo = document.getElementById('nameInput').value;
+    const marca = document.getElementById('brandInput').value;
+    const ano = document.getElementById('yearInput').value;
+    const cor = document.getElementById('colorInput').value;
+    const preco = document.getElementById('priceInput').value;
+    const quilometragem = document.getElementById('kmInput').value;
+    const foto = document.getElementById('imageInput').value;
+    const status = document.getElementById('statusInput').value;
+
+    const atualizado = { modelo, marca, ano, cor, preco, quilometragem, foto, status };
+
+    try {
+        const response = await fetch(`http://localhost:8080/api/veiculos/atualizar/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(atualizado),
+        });
+        if (response.ok) {
+            await loadCards();
+            clearForm();
+            actionBtn.textContent = 'Adicionar Veículo';
+            actionBtn.onclick = addVehicle;
+        } else {
+            console.error(' Erro ao atualizar veículo:', await response.text());
+        }
+    } catch (error) {
+        console.error(' Erro ao atualizar veículo:', error);
+    }
+}
+
+// -> Excluir veículo <-
+async function deleteVehicle(id) {
+    if (!confirm('Tem certeza que deseja excluir este veículo?')) return;
+    try {
+        const response = await fetch(`http://localhost:8080/api/veiculos/deletar/${id}`, { method: 'DELETE' });
+        if (response.ok) {
+            await loadCards();
+        } else {
+            console.error(' Erro ao excluir veículo:', await response.text());
+        }
+    } catch (error) {
+        console.error(' Erro ao deletar veículo:', error);
+    }
+}
+
+// -> Limpa o formulário <-
+function clearForm() {
+    document.querySelectorAll('.form-container input').forEach(i => i.value = '');
+    document.getElementById('statusInput').value = 'Disponível';
+}
+
+// -> Filtros (marca, modelo, ano) <-
+async function filtrarVeiculos() {
+    const marca = document.getElementById('searchBrand').value.trim();
+    const modelo = document.getElementById('searchModel').value.trim();
+    const ano = document.getElementById('searchYear').value.trim();
+
+    let url = '';
+    if (marca) url = `http://localhost:8080/api/veiculos/marca/${marca}`;
+    else if (modelo) url = `http://localhost:8080/api/veiculos/modelo/${modelo}`;
+    else if (ano) url = `http://localhost:8080/api/veiculos/ano/${ano}`;
+    else return loadCards();
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Erro ao filtrar veículos');
+        vehicles = await response.json();
+        renderCards();
+    } catch (error) {
+        console.error(' Erro ao filtrar veículos:', error);
+    }
+}
+
+// -> Inicialização da página <-
+document.addEventListener("DOMContentLoaded", () => {
+    const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+    const filterBtn = document.getElementById('filterBtn');
+    const clearFilterBtn = document.getElementById('clearFilterBtn');
+
+    // -> Alternância de tema <-
+    toggleThemeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+        toggleThemeBtn.textContent =
+            document.body.classList.contains('dark-theme')
+                ? '☀️ Modo Claro'
+                : '🌙 Modo Escuro';
+    });
+
+    // -> Pesquisa por Filtros <-
+    filterBtn.addEventListener('click', filtrarVeiculos);
+    clearFilterBtn.addEventListener('click', () => {
+        document.getElementById('searchBrand').value = '';
+        document.getElementById('searchModel').value = '';
+        document.getElementById('searchYear').value = '';
+        loadCards();
+    });
+
+    // -> Carregar todos os veículos ao iniciar <-
+    loadCards();
 });
 
-// Inicializar com os cards carregados
-loadCards();
+
+

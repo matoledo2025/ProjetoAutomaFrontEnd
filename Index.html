@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerenciamento de Veículos</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+    <header>
+        <h1>Gerenciamento de Veículos</h1>
+        <button id="toggleThemeBtn">🌙 Modo Escuro</button>
+    </header>
+
+    <main>
+        <!--------- FORMULÁRIO --------->
+        <section class="form-section">
+            <h2>Ficha de Cadastro de Veículo</h2>
+
+            <div class="filter-container">
+                <input type="text" id="searchBrand" placeholder="Marca" />
+                <input type="text" id="searchModel" placeholder="Modelo" />
+                <input type="number" id="searchYear" placeholder="Ano" />
+                <button id="filterBtn"> 🔍 Filtrar</button>
+                <button id="clearFilterBtn"> ❌ Limpar</button>
+            </div>
+
+            <div class="form-container">
+                <input type="text" id="nameInput" placeholder="Modelo" />
+                <input type="text" id="brandInput" placeholder="Marca" />
+                <input type="number" id="yearInput" placeholder="Ano" />
+                <input type="text" id="colorInput" placeholder="Cor" />
+                <input type="number" id="priceInput" placeholder="Preço" />
+                <input type="number" id="kmInput" placeholder="Quilometragem" />
+                <input type="text" id="imageInput" placeholder="URL da Foto" />
+
+                <select id="statusInput">
+                    <option value="Disponível">Disponível</option>
+                    <option value="Vendido">Vendido</option>
+                </select>
+
+                <button id="actionBtn" onclick="addVehicle()">Adicionar Veículo</button>
+            </div>
+        </section>
+
+        <!------------- LISTADA DE VEICULOS ------------>
+        <section class="card-section">
+            <h2>Lista de Veículos</h2>
+            <div id="cardContainer"></div>
+        </section>
+    </main>
+
+    <script src="/js/script.js"></script>
+
+    <footer>
+        <p>MARCO ANTONIO DE TOLEDO CARDIA - ADS - RA: 85397</p>
+
+    </footer>
+</body>
+
+</html>
